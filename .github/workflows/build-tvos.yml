@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-tvos.yml'
+      - 'Sources/**'
+      - 'Config/**'
+      - 'project.yml'
 permissions:
   contents: read
 jobs:
