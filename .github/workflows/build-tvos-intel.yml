@@ -1,0 +1,54 @@
+name: Build CINÉ tvOS IPA (Intel)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tvos-intel.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify tvOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk appletvos --show-sdk-version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Configure unsigned build
+        run: |
+          cat > Config/Secrets.local.xcconfig <<'EOF'
+          CINE_BUNDLE_ID = com.ejik86.cine
+          CINE_TOP_SHELF = NO
+          EOF
+          xcodegen generate
+      - name: Build for physical Apple TV
+        run: |
+          set -o pipefail
+          xcodebuild -project CineShowcase.xcodeproj \
+            -scheme CineShowcase -configuration Release \
+            -destination 'generic/platform=tvOS' -sdk appletvos \
+            -derivedDataPath "$RUNNER_TEMP/cine-build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/package/Payload" dist
+          APP="$RUNNER_TEMP/cine-build/Build/Products/Release-appletvos/CineShowcase.app"
+          test -d "$APP"
+          ditto "$APP" "$RUNNER_TEMP/package/Payload/CineShowcase.app"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
+          ditto -c -k --sequesterRsrc "$RUNNER_TEMP/package" dist/CINE-tvOS-unsigned.ipa
+          unzip -t dist/CINE-tvOS-unsigned.ipa
+          shasum -a 256 dist/CINE-tvOS-unsigned.ipa > dist/CINE-tvOS-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CINE-tvOS-unsigned-intel
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
