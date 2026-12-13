@@ -8,7 +8,7 @@ CINÉ brings everything into one calm screen: a catalog of every movie and serie
 
 Free and open source (GPL-3.0). Fork it, change it, ship it. Setting up your own server is easy too: an AI agent can do it for you with the included [setup guide](#set-it-all-up-with-an-ai-agent).
 
-![Home](media/screenshots/01-home-hero.jpg)
+![CINÉ on Apple TV](media/cover.jpg)
 
 ## Features
 
