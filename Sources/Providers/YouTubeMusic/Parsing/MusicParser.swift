@@ -116,7 +116,7 @@ enum MusicParser {
         let titleEndpoints = runs(titleField).compactMap { $0["navigationEndpoint"] }
         let endpoints: [Any] = [node["navigationEndpoint"]].compactMap { $0 } + titleEndpoints
         let browses = endpoints.map { browse($0) }.filter { !$0.isEmpty }
-        let browseEndpoint = browses.first(where: { kind($0) != nil }) ?? [:]
+        let browseEndpoint = browses.first(where: { Self.kind($0) != nil }) ?? [:]
         let topWatch = endpoints.map { watch($0) }.first(where: { !$0.isEmpty }) ?? [:]
         let overlay = node["overlay"] ?? node["thumbnailOverlay"]
         let playWatch = firstObject(overlay, "watchEndpoint") ?? [:]
